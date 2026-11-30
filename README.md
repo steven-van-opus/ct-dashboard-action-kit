@@ -9,7 +9,7 @@ A Creators Toolbox version: a single-file HTML dashboard starter that keeps read
 
 The sample is a fictional creator production queue. You can filter it by assignee, due date or both.
 
-- `window.dashboardActions.listQueue(filters)` returns the matching items and never changes the queue.
+- `window.dashboardActions.listQueue({ assignee, dueBy })` returns the matching items and never changes the queue.
 - `window.dashboardActions.requestArchive(id)` opens the same confirmation dialog as the Archive button. Nothing is removed until a person confirms.
 
 Refresh the page to restore the sample data.
