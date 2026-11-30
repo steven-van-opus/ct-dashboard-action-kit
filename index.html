@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A standalone Creators Toolbox dashboard template with read-only filters and a confirmation step for archive requests.">
+  <title>Dashboard Action Kit | Creators Toolbox</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #192333;
+      background: #f0f4f5;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #20534c; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #14776d;
+      outline-offset: 3px;
+    }
+
+    .shell { width: min(100% - 2rem, 69rem); margin: 0 auto; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.25rem 0;
+      border-bottom: 1px solid #cfdada;
+      font-size: 0.875rem;
+    }
+
+    .brand { display: inline-flex; gap: 0.625rem; align-items: center; font-weight: 750; }
+    .brand::before { content: ""; width: 0.75rem; height: 0.75rem; border-radius: 0.2rem; background: #14776d; }
+    .hero { padding: clamp(1.5rem, 6vw, 4rem) 0 1.75rem; }
+    h1 { margin: 0; font-size: clamp(2rem, 6vw, 4rem); line-height: 1; letter-spacing: -0.06em; }
+    h2 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    p { color: #3f505b; line-height: 1.55; }
+    .hero p { max-width: 36rem; margin: 0.9rem 0 0; }
+    .workspace { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(15rem, 0.38fr); padding-bottom: 2rem; }
+    .panel { min-width: 0; border: 1px solid #cfdada; border-radius: 0.9rem; padding: 1.25rem; background: #fff; }
+    .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .count { color: #3f505b; font-size: 0.875rem; }
+    .filters { display: flex; align-items: end; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0.625rem; }
+    label { display: grid; gap: 0.375rem; flex: 1; min-width: 8rem; font-size: 0.875rem; font-weight: 650; }
+
+    input, select, button {
+      min-height: 44px;
+      max-width: 100%;
+      border: 1px solid #acbdbc;
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.625rem;
+      color: inherit;
+      background: #fff;
+      font: inherit;
+    }
+
+    button { cursor: pointer; font-size: 0.875rem; font-weight: 650; }
+    button:hover { background: #e6f1ef; }
+    .queue { list-style: none; margin: 0; padding: 0; }
+    .entry { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid #e2e9e9; }
+    .entry:last-child { border-bottom: 0; padding-bottom: 0; }
+    .entry-title { display: block; margin-bottom: 0.25rem; }
+    .entry-details { display: flex; gap: 0.25rem 0.75rem; flex-wrap: wrap; color: #3f505b; font-size: 0.875rem; }
+    .entry button { flex-shrink: 0; }
+    .empty { color: #3f505b; padding: 1rem 0 0.25rem; }
+    .contract { align-self: start; background: #e5efeb; }
+    .contract dl { display: grid; gap: 0.25rem; margin: 1.15rem 0 0; }
+    .contract dt { font-weight: 650; }
+    .contract dd { margin: 0 0 0.75rem; color: #3f505b; line-height: 1.45; font-size: 0.875rem; }
+    .contract dd:last-child { margin-bottom: 0; }
+    code { font-family: ui-monospace, monospace; font-size: 0.875em; }
+    dialog { border: 1px solid #cfdada; border-radius: 0.9rem; color: #192333; width: min(100% - 2rem, 26rem); padding: 1.25rem; }
+    dialog::backdrop { background: rgb(14 32 37 / 0.48); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .close { width: 44px; padding: 0; font-size: 1.5rem; line-height: 1; }
+    .dialog-actions { display: flex; gap: 0.5rem; justify-content: end; }
+    .confirm { background: #752d37; color: #fff; border-color: #752d37; }
+    .confirm:hover { background: #5e2029; }
+
+    @media (max-width: 42rem) {
+      .workspace { grid-template-columns: 1fr; }
+      .panel { padding: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <span class="brand">Creators Toolbox</span>
+      <a href="./dashboard-action-kit.html" download>Download starter HTML</a>
+    </header>
+
+    <div class="hero">
+      <h1>Dashboard Action Kit</h1>
+      <p>Try a sample production queue with named dashboard actions. Filtering reads the queue. Archiving an item asks for confirmation first.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="panel" aria-labelledby="queue-heading">
+        <div class="panel-heading">
+          <h2 id="queue-heading">Production queue</h2>
+          <span class="count" id="queue-count" role="status"></span>
+        </div>
+        <form class="filters" id="queue-filters">
+          <label>Assignee
+            <select name="assignee" id="assignee">
+              <option value="">All assignees</option>
+              <option>Alex</option>
+              <option>Jo</option>
+              <option>Sam</option>
+            </select>
+          </label>
+          <label>Due by
+            <input type="date" name="dueBy" id="due-by">
+          </label>
+          <button type="reset">Clear filters</button>
+        </form>
+        <ul class="queue" id="queue"></ul>
+      </section>
+
+      <aside class="panel contract" aria-labelledby="contract-heading">
+        <h2 id="contract-heading">Action contract</h2>
+        <dl>
+          <dt><code>listQueue({ assignee, dueBy })</code></dt>
+          <dd>Returns matching active items. Pass a name, an ISO date or both.</dd>
+          <dt><code>requestArchive(id)</code></dt>
+          <dd>Opens the confirmation dialog for an active item. The item stays in the queue until you confirm.</dd>
+        </dl>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="archive-dialog" aria-labelledby="archive-title" aria-describedby="archive-description">
+    <div class="dialog-header">
+      <h2 id="archive-title">Archive item?</h2>
+      <button class="close" type="submit" form="archive-form" value="cancel" aria-label="Close">×</button>
+    </div>
+    <p id="archive-description"></p>
+    <form id="archive-form" class="dialog-actions" method="dialog">
+      <button type="submit" value="cancel" autofocus>Cancel</button>
+      <button class="confirm" type="submit" value="archive">Archive item</button>
+    </form>
+  </dialog>
+
+  <template id="queue-entry">
+    <li class="entry">
+      <div>
+        <strong class="entry-title"></strong>
+        <div class="entry-details"><span class="assignee"></span><time></time></div>
+      </div>
+      <button type="button">Archive</button>
+    </li>
+  </template>
+
+  <script>
+    // Fictional assignments. Refreshing restores the starter queue.
+    const assignments = [
+      { id: 'audio', title: 'Clean up interview audio', assignee: 'Alex', due: '2026-12-02' },
+      { id: 'cover', title: 'Draft three newsletter covers', assignee: 'Jo', due: '2026-12-03' },
+      { id: 'captions', title: 'Check captions on the studio tour', assignee: 'Alex', due: '2026-12-04' },
+      { id: 'links', title: 'Verify the edit notes and source links', assignee: 'Sam', due: '2026-12-07' },
+    ];
+    const archived = new Set();
+    const filters = document.querySelector('#queue-filters');
+    const assigneeFilter = document.querySelector('#assignee');
+    const dateFilter = document.querySelector('#due-by');
+    const queue = document.querySelector('#queue');
+    const count = document.querySelector('#queue-count');
+    const rowTemplate = document.querySelector('#queue-entry');
+    const dialog = document.querySelector('#archive-dialog');
+    const archiveForm = document.querySelector('#archive-form');
+    const archiveDescription = document.querySelector('#archive-description');
+    const dateFormat = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    let pendingArchive = null;
+
+    function listQueue({ assignee = '', dueBy = '' } = {}) {
+      return assignments.filter((item) => (
+        !archived.has(item.id) &&
+        (!assignee || item.assignee === assignee) &&
+        (!dueBy || item.due <= dueBy)
+      )).map((item) => ({ ...item }));
+    }
+
+    function requestArchive(id) {
+      const item = assignments.find((assignment) => assignment.id === id);
+      if (!item || archived.has(id) || pendingArchive) return false;
+
+      pendingArchive = { id, previousFocus: document.activeElement };
+      archiveDescription.textContent = `“${item.title}” will leave the active queue.`;
+      dialog.showModal();
+      return true;
+    }
+
+    function renderQueue() {
+      const items = listQueue({ assignee: assigneeFilter.value, dueBy: dateFilter.value });
+      count.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      queue.replaceChildren();
+
+      for (const item of items) {
+        const row = rowTemplate.content.cloneNode(true);
+        row.querySelector('.entry-title').textContent = item.title;
+        row.querySelector('.assignee').textContent = item.assignee;
+        const dueDate = row.querySelector('time');
+        dueDate.dateTime = item.due;
+        dueDate.textContent = `Due ${dateFormat.format(new Date(`${item.due}T00:00:00Z`))}`;
+        const archiveButton = row.querySelector('button');
+        archiveButton.setAttribute('aria-label', `Archive ${item.title}`);
+        archiveButton.addEventListener('click', () => requestArchive(item.id));
+        queue.append(row);
+      }
+
+      if (!items.length) {
+        const empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = 'No active items match these filters.';
+        queue.append(empty);
+      }
+    }
+
+    function finishArchive(confirmed) {
+      const { id, previousFocus } = pendingArchive;
+      pendingArchive = null;
+      dialog.close();
+
+      if (!confirmed) {
+        previousFocus.focus();
+        return;
+      }
+
+      archived.add(id);
+      renderQueue();
+      (queue.querySelector('button') || assigneeFilter).focus();
+    }
+
+    filters.addEventListener('change', renderQueue);
+    filters.addEventListener('submit', (event) => event.preventDefault());
+    filters.addEventListener('reset', (event) => {
+      event.preventDefault();
+      assigneeFilter.value = '';
+      dateFilter.value = '';
+      renderQueue();
+    });
+    archiveForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      finishArchive(event.submitter?.value === 'archive');
+    });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finishArchive(false);
+    });
+
+    // A host agent can call these two actions. Archive always opens the same dialog as the queue button.
+    window.dashboardActions = Object.freeze({ listQueue, requestArchive });
+    renderQueue();
+  </script>
+</body>
+</html>
